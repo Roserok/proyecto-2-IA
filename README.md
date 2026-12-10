@@ -1,0 +1,38 @@
+# Proyecto: minimax con decisiones aleatorias
+
+Se implementaron las opciones 1 (La cripta del nigromante) y 2 (Emboscada en el puente), como pide el enunciado al escoger dos escenarios.
+
+## Requisitos
+
+Python 3.10 o superior. No se requieren librerías externas.
+
+## Ejecutar una partida
+
+Desde esta carpeta:
+
+```powershell
+python main.py
+```
+
+Seleccione el escenario y una semilla entera. Con la misma semilla y las mismas acciones de la persona, los dados producen la misma partida. En cada turno del PNJ se imprimen los valores exactos de sus acciones, la acción elegida, los nodos recorridos y el tiempo.
+
+## Ejecutar experimentos
+
+```powershell
+python experimentos.py
+```
+
+El comando anterior corre los tres experimentos para ambos escenarios: 10 000 partidas minimax contra minimax y 1 000 por cada combinación del tercer experimento. Para una comprobación rápida se pueden reducir los números, por ejemplo:
+
+```powershell
+python experimentos.py --escenario 1 --minimax-partidas 100 --comparacion-partidas 20
+```
+
+## Organización
+
+- `juego.py`: reglas, estados, acciones legales, desenlaces y probabilidades exactas.
+- `ia.py`: expectiminimax (MAX, MIN y AZAR) y política voraz.
+- `interfaz.py`: partida de consola y presentación de resultados.
+- `main.py`: entrada del juego.
+- `experimentos.py`: los tres experimentos solicitados.
+- `informe.md`: análisis y resultados del proyecto.
