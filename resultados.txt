@@ -1,23 +1,23 @@
 
 === Experimento 1: Opción 1 - La cripta del nigromante ===
 Valor inicial: 27/1024 (0.0264)
-  Espada: 109/1024 (0.1064)
+  Espada: 89/1024 (0.0869)
   Golpe sagrado: 27/1024 (0.0264)
-  Escudo: 19/64 (0.2969)
+  Escudo: 59/512 (0.1152)
   Poción: 67/128 (0.5234)
 
 === Experimento 2: Opción 1 - La cripta del nigromante (10000 partidas) ===
 Valor inicial exacto: 27/1024 (0.0264)
-PNJ gana: 4764, empata: 648, persona gana: 4588
-Promedio observado: 11/625 (0.0176)
+PNJ gana: 4781, empata: 679, persona gana: 4540
+Promedio observado: 241/10000 (0.0241)
 
 === Experimento 3: Opción 1 - La cripta del nigromante (1000 por combinación) ===
-Persona azar   vs PNJ minimax: PNJ  729, empates   73, persona  198
-Persona azar   vs PNJ voraz  : PNJ  713, empates   65, persona  222
-Persona azar   vs PNJ azar   : PNJ  434, empates   99, persona  467
-Persona voraz  vs PNJ minimax: PNJ  500, empates   62, persona  438
-Persona voraz  vs PNJ voraz  : PNJ  491, empates   66, persona  443
-Persona voraz  vs PNJ azar   : PNJ  238, empates   60, persona  702
+Persona azar   vs PNJ minimax: PNJ  692, empates   80, persona  228
+Persona azar   vs PNJ voraz  : PNJ  642, empates   68, persona  290
+Persona azar   vs PNJ azar   : PNJ  438, empates   83, persona  479
+Persona voraz  vs PNJ minimax: PNJ  502, empates   67, persona  431
+Persona voraz  vs PNJ voraz  : PNJ  490, empates   46, persona  464
+Persona voraz  vs PNJ azar   : PNJ  283, empates   59, persona  658
 
 === Experimento 1: Opción 2 - Emboscada en el puente ===
 Valor inicial: -19/576 (-0.0330)
@@ -30,13 +30,13 @@ Valor inicial: -19/576 (-0.0330)
 
 === Experimento 2: Opción 2 - Emboscada en el puente (10000 partidas) ===
 Valor inicial exacto: -19/576 (-0.0330)
-PNJ gana: 4792, empata: 0, persona gana: 5208
-Promedio observado: -26/625 (-0.0416)
+PNJ gana: 4804, empata: 0, persona gana: 5196
+Promedio observado: -49/1250 (-0.0392)
 
 === Experimento 3: Opción 2 - Emboscada en el puente (1000 por combinación) ===
-Persona azar   vs PNJ minimax: PNJ  979, empates    0, persona   21
-Persona azar   vs PNJ voraz  : PNJ  965, empates    0, persona   35
-Persona azar   vs PNJ azar   : PNJ  944, empates    0, persona   56
-Persona voraz  vs PNJ minimax: PNJ  564, empates    0, persona  436
-Persona voraz  vs PNJ voraz  : PNJ  417, empates    0, persona  583
-Persona voraz  vs PNJ azar   : PNJ  318, empates    0, persona  682
+Persona azar   vs PNJ minimax: PNJ  977, empates    0, persona   23
+Persona azar   vs PNJ voraz  : PNJ  961, empates    0, persona   39
+Persona azar   vs PNJ azar   : PNJ  940, empates    0, persona   60
+Persona voraz  vs PNJ minimax: PNJ  474, empates    0, persona  526
+Persona voraz  vs PNJ voraz  : PNJ  437, empates    0, persona  563
+Persona voraz  vs PNJ azar   : PNJ  193, empates    0, persona  807

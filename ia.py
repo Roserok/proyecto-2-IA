@@ -29,24 +29,31 @@ class MinimaxAzar:
         return resultado
 
     def valor_accion(self, estado: tuple, accion: str) -> Fraction:
-        return sum((probabilidad * self.valor(siguiente) for probabilidad, siguiente, _ in self.juego.desenlaces(estado, accion)), Fraction())
+        desenlaces = self.juego.desenlaces(estado, accion)
+        if len(desenlaces) > 1:
+            self.nodos += 1  # Nodo de azar.
+        valor = Fraction()
+        for probabilidad, siguiente, _ in desenlaces:
+            valor += probabilidad * self.valor(siguiente)
+        return valor
 
     def analizar_acciones(self, estado: tuple) -> tuple[list[tuple[str, Fraction]], int, float]:
         """Valores, nodos recorridos y segundos, con desempate por orden legal."""
         inicio = perf_counter()
         antes = self.nodos
+        self.nodos += 1  # Estado actual.
         valores = [(accion, self.valor_accion(estado, accion)) for accion in self.juego.acciones_legales(estado)]
         return valores, self.nodos - antes, perf_counter() - inicio
 
     def mejor_accion_pnj(self, estado: tuple) -> tuple[str, list[tuple[str, Fraction]], int, float]:
         valores, nodos, segundos = self.analizar_acciones(estado)
-        mejor = max(v for _, v in valores)
-        return next(a for a, v in valores if v == mejor), valores, nodos, segundos
+        mejor_accion, _ = max(valores, key=lambda par: par[1])
+        return mejor_accion, valores, nodos, segundos
 
     def mejor_accion_persona(self, estado: tuple) -> str:
         valores, _, _ = self.analizar_acciones(estado)
-        minimo = min(v for _, v in valores)
-        return next(a for a, v in valores if v == minimo)
+        mejor_accion, _ = min(valores, key=lambda par: par[1])
+        return mejor_accion
 
 
 def accion_voraz(juego: Juego, estado: tuple, es_pnj: bool) -> str:
@@ -54,20 +61,13 @@ def accion_voraz(juego: Juego, estado: tuple, es_pnj: bool) -> str:
     acciones = juego.acciones_legales(estado)
 
     def puntaje(accion: str) -> Fraction:
-        # Evalúa PV/posición justo después de actuar, desde el punto de vista del PNJ.
         total = Fraction()
-        for p, s, _ in juego.desenlaces(estado, accion):
-            if juego.utilidad_terminal(s) is not None:
-                valor = Fraction(juego.utilidad_terminal(s))
-            elif len(s) == 7 and juego.nombre.startswith("Opción 1"):
-                valor = Fraction(s[2] - s[1])
-            else:
-                # En el puente prioriza impedir el avance y conservar vida.
-                valor = Fraction((4 - s[2]) * 3 + s[6] - s[5])
-            total += p * valor
+        for probabilidad, siguiente, _ in juego.desenlaces(estado, accion):
+            terminal = juego.utilidad_terminal(siguiente)
+            valor = juego.puntaje_inmediato(siguiente) if terminal is None else Fraction(terminal)
+            total += probabilidad * valor
         return total
 
-    pares = [(a, puntaje(a)) for a in acciones]
-    objetivo = max(v for _, v in pares) if es_pnj else min(v for _, v in pares)
-    return next(a for a, v in pares if v == objetivo)
+    elegir = max if es_pnj else min
+    return elegir(acciones, key=puntaje)
 

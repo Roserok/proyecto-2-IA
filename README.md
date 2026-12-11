@@ -14,7 +14,11 @@ Desde esta carpeta:
 python main.py
 ```
 
-Seleccione el escenario y una semilla entera. Con la misma semilla y las mismas acciones de la persona, los dados producen la misma partida. En cada turno del PNJ se imprimen los valores exactos de sus acciones, la acción elegida, los nodos recorridos y el tiempo.
+Seleccione el escenario y una semilla entera. Con la misma semilla y las mismas acciones de la persona, los dados producen la misma partida. La consola muestra la cara que salió en cada tirada.
+
+En el turno del PNJ se imprimen los valores exactos, la acción elegida y el tiempo. El conteo de nodos incluye el estado actual, los estados consultados (también los que se recuperan de la caché) y los nodos de azar visitados.
+
+Para repetir la partida del informe, seleccione Cripta (`1`), ingrese la semilla `315` y elija las acciones `2, 2, 4` en los turnos de la persona.
 
 ## Ejecutar experimentos
 
@@ -36,3 +40,9 @@ python experimentos.py --escenario 1 --minimax-partidas 100 --comparacion-partid
 - `main.py`: entrada del juego.
 - `experimentos.py`: los tres experimentos solicitados.
 - `informe.md`: análisis y resultados del proyecto.
+
+## Pruebas de las reglas
+
+```powershell
+python -m unittest
+```

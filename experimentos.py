@@ -8,11 +8,7 @@ from fractions import Fraction
 
 from ia import MinimaxAzar, accion_voraz
 from interfaz import formato
-from juego import CriptaNigromante, EmboscadaPuente, Juego
-
-
-def elegir_azar(juego: Juego, estado: tuple, rng: random.Random) -> str:
-    return rng.choice(juego.acciones_legales(estado))
+from juego import CriptaNigromante, EmboscadaPuente, Juego, tirar_dado
 
 
 def elegir_estrategia(nombre: str, juego: Juego, estado: tuple, ia: MinimaxAzar, rng: random.Random) -> str:
@@ -21,17 +17,7 @@ def elegir_estrategia(nombre: str, juego: Juego, estado: tuple, ia: MinimaxAzar,
         return ia.mejor_accion_pnj(estado)[0] if es_pnj else ia.mejor_accion_persona(estado)
     if nombre == "voraz":
         return accion_voraz(juego, estado, es_pnj)
-    return elegir_azar(juego, estado, rng)
-
-
-def resolver_dado(desenlaces, rng: random.Random) -> tuple:
-    r = rng.random()
-    acumulada = 0.0
-    for p, siguiente, _ in desenlaces:
-        acumulada += float(p)
-        if r < acumulada:
-            return siguiente
-    return desenlaces[-1][1]
+    return rng.choice(juego.acciones_legales(estado))
 
 
 def simular(juego: Juego, persona: str, pnj: str, partidas: int, semilla: int) -> Counter:
@@ -43,7 +29,7 @@ def simular(juego: Juego, persona: str, pnj: str, partidas: int, semilla: int) -
         while juego.utilidad_terminal(estado) is None:
             politica = pnj if juego.juega_pnj(estado) else persona
             accion = elegir_estrategia(politica, juego, estado, ia, rng)
-            estado = resolver_dado(juego.desenlaces(estado, accion), rng)
+            estado, _ = tirar_dado(juego.desenlaces(estado, accion), rng)
         resultados[juego.utilidad_terminal(estado)] += 1
     return resultados
 
@@ -77,15 +63,24 @@ def experimento_tres(juego: Juego, partidas: int, semilla: int) -> None:
             print(f"Persona {persona:6s} vs PNJ {pnj:7s}: PNJ {r[1]:4d}, empates {r[0]:4d}, persona {r[-1]:4d}")
 
 
+def cantidad_positiva(texto: str) -> int:
+    cantidad = int(texto)
+    if cantidad < 1:
+        raise argparse.ArgumentTypeError("la cantidad de partidas debe ser mayor que cero")
+    return cantidad
+
+
 def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--escenario", choices=("1", "2", "ambos"), default="ambos")
     parser.add_argument("--semilla", type=int, default=51)
-    parser.add_argument("--minimax-partidas", type=int, default=10_000)
-    parser.add_argument("--comparacion-partidas", type=int, default=1_000)
+    parser.add_argument("--minimax-partidas", type=cantidad_positiva, default=10_000)
+    parser.add_argument("--comparacion-partidas", type=cantidad_positiva, default=1_000)
     args = parser.parse_args()
-    juegos = [CriptaNigromante(), EmboscadaPuente()] if args.escenario == "ambos" else [CriptaNigromante() if args.escenario == "1" else EmboscadaPuente()]
-    for juego in juegos:
+    juegos = {"1": CriptaNigromante(), "2": EmboscadaPuente()}
+    escenarios = tuple(juegos) if args.escenario == "ambos" else (args.escenario,)
+    for opcion in escenarios:
+        juego = juegos[opcion]
         experimento_uno(juego)
         experimento_dos(juego, args.minimax_partidas, args.semilla)
         experimento_tres(juego, args.comparacion_partidas, args.semilla)
