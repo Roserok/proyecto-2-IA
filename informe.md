@@ -132,7 +132,7 @@ La estrategia al azar elige uniformemente entre las acciones legales. La estrate
 ### Puente
 
 | Persona | PNJ minimax | PNJ voraz | PNJ al azar |
-|---|---|---|
+|---|---|---|---|
 | Al azar | 977 / 0 / 23 | 961 / 0 / 39 | 940 / 0 / 60 |
 | Voraz | 474 / 0 / 526 | 437 / 0 / 563 | 193 / 0 / 807 |
 
