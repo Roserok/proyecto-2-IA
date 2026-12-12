@@ -1,5 +1,4 @@
 # Presentacion y entrada de la partida por consola.
-from __future__ import annotations
 
 import random
 from fractions import Fraction

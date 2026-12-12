@@ -43,5 +43,4 @@ python experimentos.py --escenario 1 --minimax-partidas 100 --comparacion-partid
 - `interfaz.py`: partida de consola y presentación de resultados.
 - `main.py`: entrada del juego.
 - `experimentos.py`: los tres experimentos solicitados.
-- `informe.md`: análisis y resultados del proyecto.
 

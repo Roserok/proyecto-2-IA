@@ -1,5 +1,4 @@
 # Reglas y estados de los dos escenarios.
-from __future__ import annotations
 
 from abc import ABC, abstractmethod
 from fractions import Fraction

@@ -1,5 +1,4 @@
 # Busqueda minimax con azar hasta el final de la partida.
-from __future__ import annotations
 
 from fractions import Fraction
 from time import perf_counter

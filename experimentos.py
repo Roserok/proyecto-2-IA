@@ -1,5 +1,4 @@
 # Experimentos con estrategias minimax, voraz y al azar.
-from __future__ import annotations
 
 import argparse
 import random
