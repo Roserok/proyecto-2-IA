@@ -29,7 +29,7 @@ Cada cara tiene su propia rama con probabilidad exacta (`Fraction`). En el cálc
 
 En cada nodo del PNJ se toma el máximo. En cada nodo de la persona se toma el mínimo. En un nodo de azar se suman los valores de las ramas, cada uno multiplicado por su probabilidad. El desempate conserva la primera acción en el orden de las tablas del enunciado. La caché guarda el valor de los estados ya calculados para reutilizarlo si aparecen en otra rama.
 
-## Árbol de los dos últimos turnos de una partida real
+## Árbol de los dos últimos turnos: Cripta
 
 En la Cripta, con semilla `315`, la persona elige Golpe sagrado, Golpe sagrado y Poción (opciones `2, 2, 4`). El PNJ usa Drenar vida y Rayo en sus primeros turnos. Al empezar el turno 5, el paladín tiene 7 PV, el nigromante 9 PV, nadie tiene escudo, la Poción está disponible y Drenar vida ya se usó.
 
@@ -64,6 +64,37 @@ Cada lista muestra las utilidades terminales y la media a su derecha. Para Rayo 
 | **(12, 9)** | (−1, −1, 0, 1) → −1/4 | (−1, 1) → 0 | −1 | **0** |
 
 En (12, 9), Rayo deja al paladín en 11, 10, 9 u 8 PV. Maldición lo deja en 12 si falla y en 6 si acierta, así que su valor es `(−1 + 1) / 2 = 0`. Escudo deja los PV en 12 contra 9. El PNJ escoge Maldición por tener el valor más alto. Salió **d6 = 5** y ganó el nigromante con 9 PV contra 6.
+
+## Árbol de los dos últimos turnos: Puente
+
+Esta partida se puede reproducir seleccionando el Puente, con semilla `1` y las acciones `4, 4, 4` en los turnos de la persona. Primero la exploradora corrió, el goblin disparó, ella se movió a la derecha y el goblin atacó de cerca. Al comenzar el turno 5, la exploradora está en `(fila 2, columna 3)` con 4 PV y el goblin en `(fila 2, columna 4)` con 4 PV. Son adyacentes y la columna 5 es la salida.
+
+Los valores son desde el punto de vista del goblin: `+1` si gana y `−1` si gana la exploradora. En este escenario no hay empates.
+
+### Turno 5: MIN (exploradora)
+
+| Acción | Ramas y cálculo | Valor |
+|---|---|---:|
+| Mover arriba | Sin dado: llega a `(1, 3)` y pasa al turno 6. El máximo del goblin es `+1`. | 1 |
+| Mover abajo | Sin dado: llega a `(3, 3)` y pasa al turno 6. El máximo del goblin es `+1`. | 1 |
+| Mover izquierda | Sin dado: llega a `(2, 2)` y pasa al turno 6. El máximo del goblin es `+1`. | 1 |
+| Atacar de cerca | Cada cara del d4 tiene probabilidad `1/4`. Con 1, 2 o 3 el goblin sobrevive y su máximo es `+1`; con 4 queda en 0 PV y gana inmediatamente la exploradora (`−1`). | `(1 + 1 + 1 − 1) / 4 = 1/2` |
+| Esperar | Sin dado: ambos permanecen en sus casillas y el máximo del goblin en el turno 6 es `+1`. | 1 |
+
+No puede moverse a la derecha ni correr porque el goblin ocupa la casilla `(2, 4)`. Tampoco puede disparar porque la distancia entre ambos es 1. El mínimo es `1/2`, por lo que la exploradora escoge **Atacar de cerca**. En la partida salió **d4 = 3**: el goblin quedó con 1 PV y se pasó al turno 6.
+
+### Turno 6: MAX (goblin)
+
+Las siguientes ramas muestran el cálculo de MAX para todos los estados no terminales que puede dejar el turno 5. En cada uno, la exploradora conserva 4 PV y ya no tiene más turnos; por eso, si sigue viva al finalizar el turno 6 sin haber cruzado, gana el goblin.
+
+| Estado al empezar MAX | Acciones legales del goblin y sus valores | Máximo |
+|---|---|---:|
+| Exploradora en `(1, 3)`, goblin en `(2, 4)` con 4 PV | Mover arriba, mover abajo, mover izquierda, disparar y esperar: todas valen `+1`. | 1 |
+| Exploradora en `(3, 3)`, goblin en `(2, 4)` con 4 PV | Mover arriba, mover abajo, mover izquierda, disparar y esperar: todas valen `+1`. | 1 |
+| Exploradora en `(2, 2)`, goblin en `(2, 4)` con 4 PV | Mover arriba, mover abajo, mover izquierda, disparar y esperar: todas valen `+1`. | 1 |
+| Exploradora en `(2, 3)`, goblin en `(2, 4)` con 1, 2, 3 o 4 PV | Mover arriba, mover abajo, atacar de cerca y esperar: todas valen `+1`. Los valores de 1, 2 y 3 PV vienen del ataque; 4 PV corresponde a esperar. | 1 |
+
+En las filas donde puede disparar, tanto el fallo como el acierto valen `+1`: el disparo hace como máximo 2 de daño y la exploradora parte de 4 PV. En la última fila, las cuatro caras del ataque de cerca también valen `+1`: si sale 4 la deja en 0 PV y, con cualquier otra cara, gana al terminar el sexto turno. En la partida real todas las acciones empataron, así que el goblin eligió **Mover arriba**, la primera según el orden de acciones, y ganó por el límite de turnos.
 
 ## Experimento 1: valor del estado inicial
 
