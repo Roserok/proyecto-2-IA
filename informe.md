@@ -65,6 +65,84 @@ Cada lista muestra las utilidades terminales y la media a su derecha. Para Rayo 
 
 En (12, 9), Rayo deja al paladín en 11, 10, 9 u 8 PV. Maldición lo deja en 12 si falla y en 6 si acierta, así que su valor es `(−1 + 1) / 2 = 0`. Escudo deja los PV en 12 contra 9. El PNJ escoge Maldición por tener el valor más alto. Salió **d6 = 5** y ganó el nigromante con 9 PV contra 6.
 
+### Árbol dibujado de la Cripta
+
+Los pares indican `(PV del paladín, PV del nigromante)`. Cada letra `A` a `J` representa un nodo MAX del turno 6, desarrollado debajo del árbol para evitar repetir ramas. El asterisco indica que el escudo del paladín está activo.
+
+```text
+MIN turno 5: (7, 9), sin escudos                         valor = 1/4
+|
+|-- Espada -> AZAR d4
+|   |-- 1 (1/4) -> MAX A: (7, 8), valor 1
+|   |-- 2 (1/4) -> MAX B: (7, 7), valor 1
+|   |-- 3 (1/4) -> MAX C: (7, 6), valor 3/4
+|   `-- 4 (1/4) -> MAX D: (7, 5), valor 1/4
+|   Valor: (1 + 1 + 3/4 + 1/4) / 4 = 3/4
+|
+|-- Golpe sagrado -> AZAR d6
+|   |-- 1 a 3 (1/2) -> MAX E: (7, 9), valor 1
+|   `-- 4 a 6 (1/2) -> MAX F: (7, 3), valor 0
+|   Valor: (1 + 0) / 2 = 1/2
+|
+|-- Escudo -> sin dado -> MAX G: (7, 9)*, valor 1
+|
+`-- Poción -> AZAR d4
+    |-- 1 (1/4) -> MAX H: (10, 9), valor 3/4
+    |-- 2 (1/4) -> MAX I: (11, 9), valor 1/4
+    |-- 3 (1/4) -> MAX J: (12, 9), valor 0 [ocurrió]
+    `-- 4 (1/4) -> MAX J: (12, 9), valor 0
+    Valor: (3/4 + 1/4 + 0 + 0) / 4 = 1/4
+```
+
+Cada nodo MAX tiene las mismas tres acciones legales: Rayo, Maldición y Escudo. En los subárboles siguientes, los números entre corchetes son las **utilidades terminales** de cada rama de azar, en orden; `R` representa el d4 de Rayo, `M` representa fallo/acierto de Maldición y `E` representa Escudo sin dado. Para `R`, cada utilidad tiene probabilidad `1/4`; para `M`, cada una tiene probabilidad `1/2`. Drenar vida no aparece porque ya se había usado.
+
+```text
+MAX A (7, 8)
+|-- R -> AZAR [ 1,  1,  1, 1] -> (1+1+1+1)/4 = 1
+|-- M -> AZAR [ 1,  1]         -> (1+1)/2 = 1
+`-- E -> terminal 1                               MAX = 1
+
+MAX B (7, 7)
+|-- R -> AZAR [ 1,  1,  1, 1] -> 1
+|-- M -> AZAR [ 0,  1]         -> 1/2
+`-- E -> terminal 0                               MAX = 1
+
+MAX C (7, 6)
+|-- R -> AZAR [ 0,  1,  1, 1] -> 3/4
+|-- M -> AZAR [-1,  1]         -> 0
+`-- E -> terminal -1                              MAX = 3/4
+
+MAX D (7, 5)
+|-- R -> AZAR [-1,  0,  1, 1] -> 1/4
+|-- M -> AZAR [-1,  1]         -> 0
+`-- E -> terminal -1                              MAX = 1/4
+
+MAX E (7, 9) y MAX G (7, 9 con escudo del paladín)
+|-- R -> AZAR [ 1,  1,  1, 1] -> 1
+|-- M -> AZAR [ 1,  1]         -> 1
+`-- E -> terminal 1                               MAX = 1
+
+MAX F (7, 3)
+|-- R -> AZAR [-1, -1, -1, 0] -> -3/4
+|-- M -> AZAR [-1,  1]         -> 0
+`-- E -> terminal -1                              MAX = 0
+
+MAX H (10, 9)
+|-- R -> AZAR [ 0,  1,  1, 1] -> 3/4
+|-- M -> AZAR [-1,  1]         -> 0
+`-- E -> terminal -1                              MAX = 3/4
+
+MAX I (11, 9)
+|-- R -> AZAR [-1,  0,  1, 1] -> 1/4
+|-- M -> AZAR [-1,  1]         -> 0
+`-- E -> terminal -1                              MAX = 1/4
+
+MAX J (12, 9) [ocurrió]
+|-- R -> AZAR [-1, -1,  0, 1] -> -1/4
+|-- M -> AZAR [-1,  1]         -> 0 [elegida; salió 5]
+`-- E -> terminal -1                              MAX = 0
+```
+
 ## Árbol de los dos últimos turnos: Puente
 
 Esta partida se puede reproducir seleccionando el Puente, con semilla `1` y las acciones `4, 4, 4` en los turnos de la persona. Primero la exploradora corrió, el goblin disparó, ella se movió a la derecha y el goblin atacó de cerca. Al comenzar el turno 5, la exploradora está en `(fila 2, columna 3)` con 4 PV y el goblin en `(fila 2, columna 4)` con 4 PV. Son adyacentes y la columna 5 es la salida.
@@ -95,6 +173,52 @@ Las siguientes ramas muestran el cálculo de MAX para todos los estados no termi
 | Exploradora en `(2, 3)`, goblin en `(2, 4)` con 1, 2, 3 o 4 PV | Mover arriba, mover abajo, atacar de cerca y esperar: todas valen `+1`. Los valores de 1, 2 y 3 PV vienen del ataque; 4 PV corresponde a esperar. | 1 |
 
 En las filas donde puede disparar, tanto el fallo como el acierto valen `+1`: el disparo hace como máximo 2 de daño y la exploradora parte de 4 PV. En la última fila, las cuatro caras del ataque de cerca también valen `+1`: si sale 4 la deja en 0 PV y, con cualquier otra cara, gana al terminar el sexto turno. En la partida real todas las acciones empataron, así que el goblin eligió **Mover arriba**, la primera según el orden de acciones, y ganó por el límite de turnos.
+
+### Árbol dibujado del Puente
+
+`E` y `G` indican la posición `(fila, columna)` de la exploradora y el goblin. Los nodos MAX se desarrollan debajo; `U` es la utilidad terminal desde la perspectiva del goblin.
+
+```text
+MIN turno 5: E=(2,3), 4 PV; G=(2,4), 4 PV              valor = 1/2
+|
+|-- Mover arriba    -> sin dado -> MAX A: E=(1,3), G 4 PV -> 1
+|-- Mover abajo     -> sin dado -> MAX B: E=(3,3), G 4 PV -> 1
+|-- Mover izquierda -> sin dado -> MAX C: E=(2,2), G 4 PV -> 1
+|
+|-- Atacar de cerca -> AZAR d4
+|   |-- 1 (1/4) -> MAX D: E=(2,3), G 3 PV -> 1
+|   |-- 2 (1/4) -> MAX D: E=(2,3), G 2 PV -> 1
+|   |-- 3 (1/4) -> MAX D: E=(2,3), G 1 PV -> 1 [ocurrió]
+|   `-- 4 (1/4) -> G queda en 0 PV -> terminal U = -1
+|   Valor: (1 + 1 + 1 - 1) / 4 = 1/2
+|
+`-- Esperar -> sin dado -> MAX D: E=(2,3), G 4 PV -> 1
+```
+
+En los nodos A, B y C, las acciones legales y los valores del goblin son iguales, aunque la posición de la exploradora sea diferente. En D también se agrupan las ramas con 1, 2, 3 o 4 PV del goblin porque tienen las mismas acciones y utilidades finales.
+
+```text
+MAX A, B y C -> goblin en (2,4), exploradora con 4 PV
+|-- Mover arriba    -> sin dado -> terminal U = 1
+|-- Mover abajo     -> sin dado -> terminal U = 1
+|-- Mover izquierda -> sin dado -> terminal U = 1
+|-- Disparar -> AZAR d6
+|   |-- 1 a 3 (1/2): falla   -> terminal U = 1
+|   `-- 4 a 6 (1/2): acierta -> terminal U = 1
+|   Valor: (1 + 1) / 2 = 1
+`-- Esperar -> sin dado -> terminal U = 1              MAX = 1
+
+MAX D -> E=(2,3), 4 PV; G=(2,4), 1 a 4 PV
+|-- Mover arriba -> sin dado -> terminal U = 1 [elegida]
+|-- Mover abajo  -> sin dado -> terminal U = 1
+|-- Atacar de cerca -> AZAR d4
+|   |-- 1 (1/4) -> terminal U = 1
+|   |-- 2 (1/4) -> terminal U = 1
+|   |-- 3 (1/4) -> terminal U = 1
+|   `-- 4 (1/4) -> terminal U = 1
+|   Valor: (1 + 1 + 1 + 1) / 4 = 1
+`-- Esperar -> sin dado -> terminal U = 1              MAX = 1
+```
 
 ## Experimento 1: valor del estado inicial
 
