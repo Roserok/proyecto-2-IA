@@ -1,4 +1,4 @@
-"""Interfaz de consola: no contiene reglas ni búsqueda."""
+# Presentacion y entrada de la partida por consola.
 from __future__ import annotations
 
 import random
@@ -17,7 +17,7 @@ DESCRIPCIONES_CRIPTA = {
 
 
 def estado_cripta(estado: tuple) -> str:
-    """Presenta la vida y los recursos de cada personaje."""
+    # Muestra la vida y los recursos de cada personaje.
     _, paladin, nigromante, esc_p, esc_n, pocion, drenar = estado
     return "\n".join([
         "PALADÍN (tú)                 NIGROMANTE (PNJ)",
@@ -28,7 +28,7 @@ def estado_cripta(estado: tuple) -> str:
 
 
 def efecto_cripta(antes: tuple, despues: tuple, accion: str) -> str:
-    """Describe los cambios reales de PV y escudo a partir de ambos estados."""
+    # Compara ambos estados para mostrar dano y curacion reales.
     if accion == "Escudo":
         return "El escudo queda activo."
     if accion == "Poción":
@@ -47,7 +47,7 @@ def efecto_cripta(antes: tuple, despues: tuple, accion: str) -> str:
 
 
 def tablero_puente(estado: tuple) -> str:
-    """Representa las posiciones y la columna de salida del puente."""
+    # Dibuja las posiciones y la columna de salida.
     _, fila_e, columna_e, fila_g, columna_g, _, _ = estado
     lineas = ["          Columnas", "          1  2  3  4  5 (salida)"]
     for fila in range(3):

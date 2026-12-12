@@ -1,4 +1,4 @@
-"""Punto de entrada de la partida interactiva."""
+# Entrada de la partida interactiva.
 from interfaz import jugar_consola
 from juego import CriptaNigromante, EmboscadaPuente
 

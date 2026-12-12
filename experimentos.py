@@ -1,4 +1,4 @@
-"""Experimentos solicitados en el enunciado. No usa el azar para calcular valores."""
+# Experimentos con estrategias minimax, voraz y al azar.
 from __future__ import annotations
 
 import argparse
@@ -21,6 +21,7 @@ def elegir_estrategia(nombre: str, juego: Juego, estado: tuple, ia: MinimaxAzar,
 
 
 def simular(juego: Juego, persona: str, pnj: str, partidas: int, semilla: int) -> Counter:
+    # La semilla permite repetir los dados y las decisiones al azar.
     rng = random.Random(semilla)
     ia = MinimaxAzar(juego)
     resultados: Counter = Counter()
@@ -58,7 +59,7 @@ def experimento_tres(juego: Juego, partidas: int, semilla: int) -> None:
     print(f"\n=== Experimento 3: {juego.nombre} ({partidas} por combinación) ===")
     for indice_persona, persona in enumerate(("azar", "voraz")):
         for indice_pnj, pnj in enumerate(("minimax", "voraz", "azar")):
-            # Desplazamiento fijo: la misma semilla reproduce exactamente la tabla.
+            # Semillas fijas para reproducir cada combinacion.
             r = simular(juego, persona, pnj, partidas, semilla + 100 * indice_persona + indice_pnj)
             print(f"Persona {persona:6s} vs PNJ {pnj:7s}: PNJ {r[1]:4d}, empates {r[0]:4d}, persona {r[-1]:4d}")
 

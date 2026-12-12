@@ -1,8 +1,4 @@
-"""Lógica de los escenarios elegidos: Cripta (1) y Puente (2).
-
-Los estados son tuplas inmutables para poder memorizarlos en la búsqueda.
-Cada desenlace contiene una probabilidad exacta (Fraction), nunca una estimación.
-"""
+# Reglas y estados de los dos escenarios.
 from __future__ import annotations
 
 from abc import ABC, abstractmethod
@@ -14,8 +10,6 @@ Desenlace = tuple[Fraction, tuple, str]
 
 
 class Juego(ABC):
-    """Contrato común entre la lógica y la IA."""
-
     nombre: str
 
     @abstractmethod
@@ -29,14 +23,16 @@ class Juego(ABC):
 
     @abstractmethod
     def utilidad_terminal(self, estado: tuple) -> int | None:
-        """+1 gana PNJ, -1 gana persona, 0 empate; None si continúa."""
+        # +1 gana PNJ, -1 gana persona, 0 empate y None si continua.
+        pass
 
     @abstractmethod
     def describir(self, estado: tuple) -> str: ...
 
     @abstractmethod
     def puntaje_inmediato(self, estado: tuple) -> Fraction:
-        """Puntaje voraz de un estado en juego, estrictamente entre -1 y 1."""
+        # Puntaje usado solo por la estrategia voraz.
+        pass
 
     def juega_pnj(self, estado: tuple) -> bool:
         return estado[0] % 2 == 1
@@ -49,6 +45,7 @@ def _dado(caras: int) -> Iterable[tuple[Fraction, int]]:
 
 
 def _d6(fallo: tuple, exito: tuple, minimo: int) -> list[Desenlace]:
+    # Cada cara es equiprobable y conserva su resultado para mostrarlo.
     salida = []
     for probabilidad, cara in _dado(6):
         if cara < minimo:
@@ -59,13 +56,13 @@ def _d6(fallo: tuple, exito: tuple, minimo: int) -> list[Desenlace]:
 
 
 def tirar_dado(desenlaces: list[Desenlace], azar: Random) -> tuple[tuple, str]:
-    """Las acciones sin dado tienen una rama. Las demás tienen una por cara."""
+    # Las ramas representan caras de igual probabilidad.
     _, estado, texto = desenlaces[0] if len(desenlaces) == 1 else azar.choice(desenlaces)
     return estado, texto
 
 
 class CriptaNigromante(Juego):
-    """Opción 1. Estado: turno, PV paladín, PV nigromante, escudos y usos."""
+    # Estado: turno, vidas, escudos, pocion y drenar disponibles.
 
     nombre = "Opción 1 - La cripta del nigromante"
 
@@ -106,7 +103,7 @@ class CriptaNigromante(Juego):
 
     @staticmethod
     def _recibir(pv: int, escudo: bool, dano: int) -> int:
-        """Calcula los PV restantes después de un golpe que acertó."""
+        # El escudo absorbe hasta 3 puntos de dano.
         real = max(0, dano - 3) if escudo else dano
         return max(0, pv - real)
 
@@ -126,6 +123,7 @@ class CriptaNigromante(Juego):
         if accion in ("Espada", "Rayo"):
             return [(p, self._golpear(e, cara), f"d4 = {cara}") for p, cara in _dado(4)]
         if accion in ("Golpe sagrado", "Maldición"):
+            # Si falla, el objetivo conserva su escudo.
             fallo = (siguiente, *e[1:])
             return _d6(fallo, self._golpear(e, 6), 4)
         if accion == "Poción":
@@ -135,6 +133,7 @@ class CriptaNigromante(Juego):
                 for p, cara in _dado(4)
             ]
         if accion == "Drenar vida":
+            # La curacion depende de los PV que realmente perdio el rival.
             salida = []
             for p, cara in _dado(4):
                 nuevo_pal = self._recibir(pal, ep, cara)
@@ -152,7 +151,7 @@ class CriptaNigromante(Juego):
 
 
 class EmboscadaPuente(Juego):
-    """Opción 2. Coordenadas internas cero-indexadas: fila, columna."""
+    # Las coordenadas internas empiezan en cero.
 
     nombre = "Opción 2 - Emboscada en el puente"
     MOVIMIENTOS = {
@@ -200,6 +199,7 @@ class EmboscadaPuente(Juego):
         for movimiento, (df, dc) in self.MOVIMIENTOS.items():
             if self._libre(e, fila + df, col + dc, es_pnj):
                 acciones.append(movimiento)
+        # Correr requiere dos casillas libres hacia la derecha.
         if not es_pnj and self._libre(e, fila, col + 1, False) and self._libre(e, fila, col + 2, False):
             acciones.append("Correr")
         distancia = self._dist(e)

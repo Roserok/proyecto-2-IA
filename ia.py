@@ -1,4 +1,4 @@
-"""Expectiminimax completo, sin poda ni función de evaluación."""
+# Busqueda minimax con azar hasta el final de la partida.
 from __future__ import annotations
 
 from fractions import Fraction
@@ -8,7 +8,7 @@ from juego import Juego
 
 
 class MinimaxAzar:
-    """MAX es el PNJ y MIN es la persona; los valores son fracciones exactas."""
+    # MAX es el PNJ y MIN es la persona.
 
     def __init__(self, juego: Juego):
         self.juego = juego
@@ -17,6 +17,7 @@ class MinimaxAzar:
 
     def valor(self, estado: tuple) -> Fraction:
         self.nodos += 1
+        # Reutiliza valores exactos de estados ya resueltos.
         if estado in self.cache:
             return self.cache[estado]
         terminal = self.juego.utilidad_terminal(estado)
@@ -29,6 +30,7 @@ class MinimaxAzar:
         return resultado
 
     def valor_accion(self, estado: tuple, accion: str) -> Fraction:
+        # Suma los valores de cada resultado segun su probabilidad exacta.
         desenlaces = self.juego.desenlaces(estado, accion)
         if len(desenlaces) > 1:
             self.nodos += 1  # Nodo de azar.
@@ -38,7 +40,7 @@ class MinimaxAzar:
         return valor
 
     def analizar_acciones(self, estado: tuple) -> tuple[list[tuple[str, Fraction]], int, float]:
-        """Valores, nodos recorridos y segundos, con desempate por orden legal."""
+        # Cuenta las visitas y mide el tiempo de esta decision.
         inicio = perf_counter()
         antes = self.nodos
         self.nodos += 1  # Estado actual.
@@ -47,6 +49,7 @@ class MinimaxAzar:
 
     def mejor_accion_pnj(self, estado: tuple) -> tuple[str, list[tuple[str, Fraction]], int, float]:
         valores, nodos, segundos = self.analizar_acciones(estado)
+        # max conserva la primera accion cuando hay empate.
         mejor_accion, _ = max(valores, key=lambda par: par[1])
         return mejor_accion, valores, nodos, segundos
 
@@ -57,7 +60,7 @@ class MinimaxAzar:
 
 
 def accion_voraz(juego: Juego, estado: tuple, es_pnj: bool) -> str:
-    """Estrategia pedida: elige por el efecto inmediato esperado, sin mirar más turnos."""
+    # El voraz compara solo el resultado inmediato esperado.
     acciones = juego.acciones_legales(estado)
 
     def puntaje(accion: str) -> Fraction:
