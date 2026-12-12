@@ -20,6 +20,8 @@ En el Puente se muestra un tablero de 3 filas por 5 columnas en cada turno: `E` 
 
 En el turno del PNJ se imprimen los valores exactos, la acción elegida y el tiempo. El conteo de nodos incluye el estado actual, los estados consultados (también los que se recuperan de la caché) y los nodos de azar visitados.
 
+Después de cada jugada del PNJ, la consola espera a que pulses Enter. Puedes leer la acción, la tirada y el efecto antes de continuar.
+
 Para repetir la partida del informe, seleccione Cripta (`1`), ingrese la semilla `315` y elija las acciones `2, 2, 4` en los turnos de la persona.
 
 ## Ejecutar experimentos
