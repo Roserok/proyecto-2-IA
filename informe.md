@@ -67,6 +67,45 @@ En (12, 9), Rayo deja al paladín en 11, 10, 9 u 8 PV. Maldición lo deja en 12 
 
 ### Árbol dibujado de la Cripta
 
+El siguiente diagrama muestra el turno 5 y todas sus ramas hasta los nodos MAX del turno 6. Los valores indicados en cada nodo MAX se calculan en los subárboles que aparecen después.
+
+```mermaid
+flowchart TD
+    MIN["MIN: paladín, turno 5<br/>7 PV contra 9 PV<br/>Valor = 1/4"]
+    MIN -->|Espada: 3/4| ESP{"AZAR: dado de 4 caras"}
+    MIN -->|Golpe sagrado: 1/2| GOL{"AZAR: dado de 6 caras"}
+    MIN -->|Escudo: 1| G["MAX G: 7 contra 9<br/>con escudo<br/>Valor = 1"]
+    MIN -->|Poción: 1/4| POC{"AZAR: dado de 4 caras"}
+    ESP -->|"1: 1/4"| A["MAX A: 7 contra 8<br/>Valor = 1"]
+    ESP -->|"2: 1/4"| B["MAX B: 7 contra 7<br/>Valor = 1"]
+    ESP -->|"3: 1/4"| C["MAX C: 7 contra 6<br/>Valor = 3/4"]
+    ESP -->|"4: 1/4"| D["MAX D: 7 contra 5<br/>Valor = 1/4"]
+    GOL -->|"1 a 3: 1/2"| E["MAX E: 7 contra 9<br/>Valor = 1"]
+    GOL -->|"4 a 6: 1/2"| F["MAX F: 7 contra 3<br/>Valor = 0"]
+    POC -->|"1: 1/4"| H["MAX H: 10 contra 9<br/>Valor = 3/4"]
+    POC -->|"2: 1/4"| I["MAX I: 11 contra 9<br/>Valor = 1/4"]
+    POC -->|"3: 1/4, ocurrió"| J["MAX J: 12 contra 9<br/>Valor = 0"]
+    POC -->|"4: 1/4"| J
+```
+
+En la partida se llegó al nodo **MAX J**. Este es el desarrollo visual de sus acciones y de los resultados de los dados:
+
+```mermaid
+flowchart TD
+    J["MAX J: nigromante, turno 6<br/>Paladín 12 PV, nigromante 9 PV<br/>Valor = 0"]
+    J -->|"Rayo: -1/4"| R{"AZAR: dado de 4 caras"}
+    J -->|"Maldición: 0, elegida"| M{"AZAR: dado de 6 caras"}
+    J -->|"Escudo: -1"| S["Terminal: 12 contra 9<br/>Utilidad = -1"]
+    R -->|"1: 1/4"| R1["11 contra 9<br/>Utilidad = -1"]
+    R -->|"2: 1/4"| R2["10 contra 9<br/>Utilidad = -1"]
+    R -->|"3: 1/4"| R3["9 contra 9<br/>Utilidad = 0"]
+    R -->|"4: 1/4"| R4["8 contra 9<br/>Utilidad = +1"]
+    M -->|"1 a 3: 1/2"| M1["Falla: 12 contra 9<br/>Utilidad = -1"]
+    M -->|"4 a 6: 1/2"| M2["Acierta: 6 contra 9<br/>Utilidad = +1"]
+```
+
+Rayo vale `(-1 - 1 + 0 + 1) / 4 = -1/4`; Maldición vale `(-1 + 1) / 2 = 0`; Escudo vale `-1`. MAX elige Maldición porque `0` es el mayor valor.
+
 Los pares indican `(PV del paladín, PV del nigromante)`. Cada letra `A` a `J` representa un nodo MAX del turno 6, desarrollado debajo del árbol para evitar repetir ramas. El asterisco indica que el escudo del paladín está activo.
 
 ```text
@@ -175,6 +214,39 @@ Las siguientes ramas muestran el cálculo de MAX para todos los estados no termi
 En las filas donde puede disparar, tanto el fallo como el acierto valen `+1`: el disparo hace como máximo 2 de daño y la exploradora parte de 4 PV. En la última fila, las cuatro caras del ataque de cerca también valen `+1`: si sale 4 la deja en 0 PV y, con cualquier otra cara, gana al terminar el sexto turno. En la partida real todas las acciones empataron, así que el goblin eligió **Mover arriba**, la primera según el orden de acciones, y ganó por el límite de turnos.
 
 ### Árbol dibujado del Puente
+
+El diagrama muestra todas las acciones legales de la exploradora en el turno 5. Los nodos MAX A a D representan las respuestas del goblin en el turno 6; sus acciones y cálculos aparecen debajo.
+
+```mermaid
+flowchart TD
+    MIN["MIN: exploradora, turno 5<br/>E en 2,3 con 4 PV<br/>G en 2,4 con 4 PV<br/>Valor = 1/2"]
+    MIN -->|"Mover arriba: 1"| A["MAX A: E en 1,3<br/>G con 4 PV<br/>Valor = 1"]
+    MIN -->|"Mover abajo: 1"| B["MAX B: E en 3,3<br/>G con 4 PV<br/>Valor = 1"]
+    MIN -->|"Mover izquierda: 1"| C["MAX C: E en 2,2<br/>G con 4 PV<br/>Valor = 1"]
+    MIN -->|"Atacar de cerca: 1/2"| DADO{"AZAR: dado de 4 caras"}
+    MIN -->|"Esperar: 1"| D4["MAX D: E en 2,3<br/>G con 4 PV<br/>Valor = 1"]
+    DADO -->|"1: 1/4"| D3["MAX D: G con 3 PV<br/>Valor = 1"]
+    DADO -->|"2: 1/4"| D2["MAX D: G con 2 PV<br/>Valor = 1"]
+    DADO -->|"3: 1/4, ocurrió"| D1["MAX D: G con 1 PV<br/>Valor = 1"]
+    DADO -->|"4: 1/4"| WIN["Goblin con 0 PV<br/>Gana exploradora<br/>Utilidad = -1"]
+```
+
+La rama que ocurrió en la partida llega al **MAX D** con el goblin en 1 PV. Este es el último turno:
+
+```mermaid
+flowchart TD
+    D["MAX D: goblin, turno 6<br/>E con 4 PV; G con 1 PV<br/>Valor = 1"]
+    D -->|"Mover arriba: 1, elegida"| UP["Sin dado<br/>Fin de turnos: utilidad +1"]
+    D -->|"Mover abajo: 1"| DOWN["Sin dado<br/>Fin de turnos: utilidad +1"]
+    D -->|"Atacar de cerca: 1"| AT{"AZAR: dado de 4 caras"}
+    D -->|"Esperar: 1"| WAIT["Sin dado<br/>Fin de turnos: utilidad +1"]
+    AT -->|"1: 1/4"| A1["E queda con 3 PV<br/>Fin de turnos: utilidad +1"]
+    AT -->|"2: 1/4"| A2["E queda con 2 PV<br/>Fin de turnos: utilidad +1"]
+    AT -->|"3: 1/4"| A3["E queda con 1 PV<br/>Fin de turnos: utilidad +1"]
+    AT -->|"4: 1/4"| A4["E queda con 0 PV<br/>Gana goblin: utilidad +1"]
+```
+
+El ataque del turno 5 vale `(1 + 1 + 1 - 1) / 4 = 1/2`; las demás acciones de MIN valen `1`, así que escoge atacar. En el turno 6, el ataque del goblin vale `(1 + 1 + 1 + 1) / 4 = 1`. Todas sus acciones empatan con valor `1`, por lo que elige la primera: mover arriba.
 
 `E` y `G` indican la posición `(fila, columna)` de la exploradora y el goblin. Los nodos MAX se desarrollan debajo; `U` es la utilidad terminal desde la perspectiva del goblin.
 
